@@ -1,0 +1,149 @@
+﻿@page "/students/{Id:int}"
+@using System.ComponentModel.DataAnnotations
+@using StudentPanel.Shared.DTOs
+@inject StudentsApiClient ApiClient
+@inject IJSRuntime JsRuntime
+
+<PageTitle>Student Details</PageTitle>
+
+@if (_loading)
+{
+    <LoadingPanel LoadingMessage="Fetching student academic dossier..." />
+}
+else if (_student == null)
+{
+    <ApiError ErrorMessage="The specified student profile could not be located on the server." />
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0 fw-bold">Student File</h4>
+                    <span class="badge bg-light text-dark font-monospace">ID: @_student.Id</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="fw-bold border-bottom pb-2">@_student.FirstName @_student.LastName</h3>
+                    <p class="mb-2"><strong>Index Identification:</strong> <span class="font-monospace text-muted">@_student.IndexNumber</span></p>
+                    <p class="mb-2"><strong>Current Progression:</strong> <span class="badge bg-primary">Semester @_student.Semester</span></p>
+                    <p class="mb-3"><strong>Registered Email:</strong> <span class="text-muted">@_student.Email</span></p>
+                    
+                    <button class="btn btn-sm btn-outline-secondary fw-bold" @onclick="CopyEmailToClipboard">
+                        📋 Copy Email to Clipboard
+                    </button>
+                    @if (_showCopyFeedback)
+                    {
+                        <span class="text-success small ms-2 fw-bold animate-fade">Copied!</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0 fw-bold">Enroll Student in Course</h5>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="_assignment" OnValidSubmit="HandleCourseAssignment">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="input-group">
+                            <InputSelect class="form-select" @bind-Value="_assignment.CourseId">
+                                <option value="0">-- Choose Academic Course --</option>
+                                @foreach (var course in _availableCourses)
+                                {
+                                    <option value="@course.Id">@course.Name (@course.Ects ECTS)</option>
+                                }
+                            </InputSelect>
+                            <button type="submit" class="btn btn-dark fw-bold">Enroll</button>
+                        </div>
+                        <ValidationMessage For="() => _assignment.CourseId" class="text-danger small mt-1 d-block" />
+                    </EditForm>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-dark">
+                    <h5 class="mb-0 fw-bold">Active Course Load</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @if (!_assignedCourses.Any())
+                        {
+                            <li class="list-group-item text-muted text-center p-4">Student is not currently enrolled in any academic modules.</li>
+                        }
+                        else
+                        {
+                            @foreach (var course in _assignedCourses)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div><strong>@course.Name</strong></div>
+                                    <span class="badge bg-dark rounded-pill">@course.Ects ECTS</span>
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] [Range(1, int.MaxValue)] public int Id { get; set; }
+
+    private StudentDto? _student;
+    private List<CourseDto> _assignedCourses = new();
+    private List<CourseDto> _availableCourses = new();
+    private readonly StudentCourseDto _assignment = new();
+    
+    private bool _loading = true;
+    private bool _showCopyFeedback;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        try
+        {
+            var details = await ApiClient.GetStudentDetailsAsync(Id);
+            _student = details.Student;
+            _assignedCourses = details.Courses;
+            _availableCourses = await ApiClient.GetCoursesAsync();
+            _assignment.CourseId = 0;
+        }
+        catch
+        {
+            _student = null;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task HandleCourseAssignment()
+    {
+        if (_assignment.CourseId == 0) return;
+
+        var success = await ApiClient.AssignCourseAsync(Id, _assignment.CourseId);
+        if (success)
+        {
+            await OnParametersSetAsync();
+        }
+    }
+
+    private async Task CopyEmailToClipboard()
+    {
+        if (_student == null) return;
+        
+        await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", _student.Email);
+        _showCopyFeedback = true;
+        StateHasChanged();
+        
+        await Task.Delay(2000);
+        _showCopyFeedback = false;
+        StateHasChanged();
+    }
+}

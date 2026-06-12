@@ -1,0 +1,87 @@
+﻿@page "/students/create"
+@using StudentPanel.Shared.DTOs
+@inject StudentsApiClient ApiClient
+@inject NavigationManager Navigation
+
+<PageTitle>Create Student</PageTitle>
+
+<div class="card shadow-sm max-width-600 mx-auto mt-4">
+    <div class="card-header bg-dark text-white">
+        <h4 class="mb-0 fw-bold">Add New Student Profile</h4>
+    </div>
+    <div class="card-body p-4">
+        <EditForm Model="_newStudent" OnValidSubmit="HandleValidSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="alert alert-danger" />
+
+            @if (!string.IsNullOrWhiteSpace(_errorMessage))
+            {
+                <ApiError ErrorMessage="@_errorMessage" />
+            }
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Index Number</label>
+                <InputText class="form-control" @bind-Value="_newStudent.IndexNumber" placeholder="e.g. s12345" />
+                <ValidationMessage For="() => _newStudent.IndexNumber" class="text-danger small" />
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">First Name</label>
+                    <InputText class="form-control" @bind-Value="_newStudent.FirstName" />
+                    <ValidationMessage For="() => _newStudent.FirstName" class="text-danger small" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Last Name</label>
+                    <InputText class="form-control" @bind-Value="_newStudent.LastName" />
+                    <ValidationMessage For="() => _newStudent.LastName" class="text-danger small" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Email Address</label>
+                <InputText class="form-control" @bind-Value="_newStudent.Email" type="email" />
+                <ValidationMessage For="() => _newStudent.Email" class="text-danger small" />
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">Current Semester</label>
+                <InputNumber class="form-control" @bind-Value="_newStudent.Semester" min="1" max="8" />
+                <ValidationMessage For="() => _newStudent.Semester" class="text-danger small" />
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a class="btn btn-outline-secondary fw-bold" href="students">Cancel</a>
+                <button type="submit" class="btn btn-success fw-bold px-4" disabled="@_isSubmitting">
+                    @(_isSubmitting ? "Saving..." : "Save Student Profile")
+                </button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private readonly StudentDto _newStudent = new();
+    private string? _errorMessage;
+    private bool _isSubmitting;
+
+    private async Task HandleValidSubmit()
+    {
+        _isSubmitting = true;
+        _errorMessage = null;
+
+        try
+        {
+            var createdStudent = await ApiClient.CreateStudentAsync(_newStudent);
+            Navigation.NavigateTo($"/students/{createdStudent.Id}");
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Unable to create student profile. Please verify your data and ensure the API is running.";
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+}

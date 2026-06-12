@@ -1,0 +1,41 @@
+﻿@typeparam TItem
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover table-bordered mt-3">
+        <thead class="table-dark">
+        <tr>
+            @HeaderTemplate
+        </tr>
+        </thead>
+        <tbody>
+        @if (Items == null || !Items.Any())
+        {
+            <tr>
+                <td colspan="100" class="text-center text-muted p-4">
+                    No records found matching this layout view.
+                </td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var item in Items)
+            {
+                <tr>
+                    @RowTemplate(item)
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TItem> Items { get; set; } = Array.Empty<TItem>();
+
+    [Parameter, EditorRequired]
+    public RenderFragment HeaderTemplate { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public RenderFragment<TItem> RowTemplate { get; set; } = null!;
+}

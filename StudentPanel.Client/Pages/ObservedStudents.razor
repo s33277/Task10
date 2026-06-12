@@ -1,0 +1,37 @@
+﻿@page "/observed"
+@using StudentPanel.Shared.DTOs
+@inject StateContainer State
+
+<PageTitle>Observed Monitor</PageTitle>
+
+<h2 class="fw-bold mb-4">Monitored Profiles</h2>
+
+@if (!State.ObservedStudents.Any())
+{
+    <div class="card p-5 text-center text-muted bg-light border-dashed">
+        <span class="fs-1 mb-2">👁️‍🗨️</span>
+        <h4>No monitored student records.</h4>
+        <p class="mb-0">You can add student profiles to this list by clicking 'Observe' on the Student Registry panel.</p>
+    </div>
+}
+else
+{
+    <DataTable TItem="StudentDto" Items="State.ObservedStudents">
+        <HeaderTemplate>
+            <th>Index</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th class="text-center">Action</th>
+        </HeaderTemplate>
+        <RowTemplate Context="student">
+            <td class="font-monospace">@student.IndexNumber</td>
+            <td><strong>@student.LastName</strong>, @student.FirstName</td>
+            <td>@student.Email</td>
+            <td class="text-center">
+                <button class="btn btn-sm btn-outline-danger" @onclick="() => State.RemoveObservedStudent(student.Id)">
+                    Remove Tracking
+                </button>
+            </td>
+        </RowTemplate>
+    </DataTable>
+}
