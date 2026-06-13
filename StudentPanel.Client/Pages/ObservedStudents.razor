@@ -1,17 +1,15 @@
-﻿@page "/observed"
+@page "/observed"
 @using StudentPanel.Shared.DTOs
 @inject StateContainer State
 
-<PageTitle>Observed Monitor</PageTitle>
+<PageTitle>Observed Students</PageTitle>
 
-<h2 class="fw-bold mb-4">Monitored Profiles</h2>
+<h1 style="color: #000080;">Observed Students</h1>
 
 @if (!State.ObservedStudents.Any())
 {
-    <div class="card p-5 text-center text-muted bg-light border-dashed">
-        <span class="fs-1 mb-2">👁️‍🗨️</span>
-        <h4>No monitored student records.</h4>
-        <p class="mb-0">You can add student profiles to this list by clicking 'Observe' on the Student Registry panel.</p>
+    <div class="border border-dark p-3" style="background-color: #ffffcc;">
+        No students are observed.
     </div>
 }
 else
@@ -21,15 +19,15 @@ else
             <th>Index</th>
             <th>Name</th>
             <th>Email</th>
-            <th class="text-center">Action</th>
+            <th>Action</th>
         </HeaderTemplate>
         <RowTemplate Context="student">
-            <td class="font-monospace">@student.IndexNumber</td>
-            <td><strong>@student.LastName</strong>, @student.FirstName</td>
+            <td>@student.IndexNumber</td>
+            <td>@student.FirstName @student.LastName</td>
             <td>@student.Email</td>
-            <td class="text-center">
-                <button class="btn btn-sm btn-outline-danger" @onclick="() => State.RemoveObservedStudent(student.Id)">
-                    Remove Tracking
+            <td>
+                <button class="btn btn-sm btn-warning" @onclick="() => State.RemoveObservedStudent(student.Id)">
+                    Remove
                 </button>
             </td>
         </RowTemplate>

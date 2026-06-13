@@ -1,9 +1,8 @@
-﻿<div class="d-flex align-items-center justify-content-center my-4 p-4 border rounded bg-light">
-    <div class="spinner-border text-primary me-3" role="status"></div>
-    <strong>@LoadingMessage</strong>
+<div class="border border-dark p-2 my-3" style="background-color: #ffffcc;">
+    <strong>Loading...</strong> @LoadingMessage
 </div>
 
 @code {
-    [Parameter] 
-    public string LoadingMessage { get; set; } = "Fetching live server data, please wait...";
+    [Parameter]
+    public string LoadingMessage { get; set; } = "Please wait.";
 }

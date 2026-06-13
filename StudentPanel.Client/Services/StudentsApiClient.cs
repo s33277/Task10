@@ -13,20 +13,20 @@ public class StudentsApiClient
         _http = http;
     }
 
-    // GET /api/students
+    //GET /api/students
     public async Task<List<StudentDto>> GetStudentsAsync()
     {
         return await _http.GetFromJsonAsync<List<StudentDto>>("api/students") ?? new();
     }
 
-    // GET /api/students/{id}
+    //GET /api/students/{id}
     public async Task<StudentDetailsResponse> GetStudentDetailsAsync(int id)
     {
         return await _http.GetFromJsonAsync<StudentDetailsResponse>($"api/students/{id}") 
                ?? throw new Exception("Failed to load student details.");
     }
 
-    // POST /api/students
+    //POST /api/students
     public async Task<StudentDto> CreateStudentAsync(StudentDto newStudent)
     {
         var response = await _http.PostAsJsonAsync("api/students", newStudent);
@@ -35,17 +35,24 @@ public class StudentsApiClient
                ?? throw new Exception("Failed to deserialize new student mapping.");
     }
 
-    // GET /api/courses
+    //GET /api/courses
     public async Task<List<CourseDto>> GetCoursesAsync()
     {
         return await _http.GetFromJsonAsync<List<CourseDto>>("api/courses") ?? new();
     }
 
-    // POST /api/students/{id}/courses
-    public async Task<bool> AssignCourseAsync(int studentId, int courseId)
+    //POST /api/students/{id}/courses
+    public async Task AssignCourseAsync(int studentId, int courseId)
     {
         var assignment = new StudentCourseDto { StudentId = studentId, CourseId = courseId };
         var response = await _http.PostAsJsonAsync($"api/students/{studentId}/courses", assignment);
-        return response.IsSuccessStatusCode;
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var message = await response.Content.ReadAsStringAsync();
+            throw new Exception(string.IsNullOrWhiteSpace(message)
+                ? "Unable to assign the selected course."
+                : message);
+        }
     }
 }

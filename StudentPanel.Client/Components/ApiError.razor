@@ -1,12 +1,8 @@
-﻿<div class="alert alert-danger my-4 d-flex align-items-center" role="alert">
-    <span class="fs-4 me-3">⚠️</span>
-    <div>
-        <h4 class="alert-heading fw-bold mb-1">API Communication Failure</h4>
-        <p class="mb-0">@ErrorMessage</p>
-    </div>
+<div class="border border-dark p-2 my-3" style="background-color: #ffcccc;" role="alert">
+    <strong>Error:</strong> @ErrorMessage
 </div>
 
 @code {
-    [Parameter, EditorRequired] 
+    [Parameter, EditorRequired]
     public string ErrorMessage { get; set; } = string.Empty;
 }

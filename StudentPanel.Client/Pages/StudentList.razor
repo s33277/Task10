@@ -1,14 +1,15 @@
-﻿@page "/students"
+@page "/students"
 @using StudentPanel.Shared.DTOs
 @inject StudentsApiClient ApiClient
 @inject StateContainer State
 
-<PageTitle>Students List</PageTitle>
+<PageTitle>Students</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold mb-0">Registered Students</h2>
-    <a class="btn btn-primary fw-bold" href="students/create">➕ Add New Student</a>
-</div>
+<h1 style="color: #000080;">Students</h1>
+
+<p>
+    <a class="btn btn-sm btn-primary" href="students/create">Add student</a>
+</p>
 
 <ErrorBoundary @ref="_errorBoundary">
     <ChildContent>
@@ -18,38 +19,40 @@
         }
         else if (_students == null)
         {
-            <LoadingPanel LoadingMessage="Loading student registry from server..." />
+            <LoadingPanel LoadingMessage="Loading students from API." />
         }
         else
         {
             <DataTable TItem="StudentDto" Items="_students">
                 <HeaderTemplate>
-                    <th>Index Number</th>
-                    <th>First Name</th>
-                    <th>Last Name</th>
-                    <th>Email Address</th>
+                    <th>Index</th>
+                    <th>First name</th>
+                    <th>Last name</th>
+                    <th>Email</th>
                     <th>Semester</th>
-                    <th class="text-center">Actions</th>
+                    <th>Actions</th>
                 </HeaderTemplate>
                 <RowTemplate Context="student">
-                    <td class="font-monospace">@student.IndexNumber</td>
+                    <td>@student.IndexNumber</td>
                     <td>@student.FirstName</td>
                     <td>@student.LastName</td>
                     <td>@student.Email</td>
-                    <td><span class="badge bg-secondary">Semester @student.Semester</span></td>
-                    <td class="text-center">
-                        <div class="btn-group btn-group-sm">
-                            <a class="btn btn-outline-dark" href="students/@student.Id">🔍 Details</a>
-                            
-                            @if (State.IsObserved(student.Id))
-                            {
-                                <button class="btn btn-danger" @onclick="() => State.RemoveObservedStudent(student.Id)">👁️ Unobserve</button>
-                            }
-                            else
-                            {
-                                <button class="btn btn-success" @onclick="() => State.AddObservedStudent(student)">👁️ Observe</button>
-                            }
-                        </div>
+                    <td>@student.Semester</td>
+                    <td>
+                        <a class="btn btn-sm btn-secondary" href="students/@student.Id">Details</a>
+
+                        @if (State.IsObserved(student.Id))
+                        {
+                            <button class="btn btn-sm btn-warning" @onclick="() => State.RemoveObservedStudent(student.Id)">
+                                Unobserve
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-success" @onclick="() => State.AddObservedStudent(student)">
+                                Observe
+                            </button>
+                        }
                     </td>
                 </RowTemplate>
             </DataTable>
