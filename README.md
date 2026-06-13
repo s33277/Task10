@@ -2,7 +2,7 @@
 
 This is a small Blazor student panel. 
 The app lets the user see students, open details, add a new student, assign courses and mark students as observed.
-I used **Blazor WebAssembly** for the frontend and **ASP.NET Core API** for the backend. I chose WebAssembly because the UI runs as a separate client app and it clearly shows API communication through HTTP.
+I used **Blazor WebAssembly** for the frontend and **ASP.NET Core API** for the backend. I chose WebAssembly because the UI runs as a separate client app and it shows API communication through HTTP.
 
 
 ## How to run
@@ -83,7 +83,7 @@ NavLink knows when its route is active and can add active styling. It is better 
 It is used to pass a template for rendering data. In this project it is used in DataTable.razor to render table rows for different item types.
 
 **When does JS Interop make sense, and when is it better to stay with Blazor?**  
-JS Interop makes sense for browser features that Blazor does not handle directly, like clipboard access. For normal UI logic and rendering it is better to stay with Blazor.
+JS Interop makes sense for browser features that Blazor does not handle directly, like clipboard access. For normal UI logic and rendering it is better to use Blazor.
 
 **What problem does ErrorBoundary solve, and what should it not replace?**  
 ErrorBoundary prevents one component error from breaking the whole page. It should not replace normal validation or normal API error messages.

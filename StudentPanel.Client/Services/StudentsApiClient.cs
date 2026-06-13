@@ -32,7 +32,7 @@ public class StudentsApiClient
         var response = await _http.PostAsJsonAsync("api/students", newStudent);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<StudentDto>() 
-               ?? throw new Exception("Failed to deserialize new student mapping.");
+               ?? throw new Exception("Failed to read created student.");
     }
 
     //GET /api/courses
